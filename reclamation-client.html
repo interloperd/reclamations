@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réclamation — The Residence Douz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#b8955a; --gold-l:#d4b07a; --gold-p:#e8d5b0;
+  --sand:#f7f2ea; --white:#fdfaf5;
+  --ink:#1c1610; --ink-m:#3d3228; --ink-l:#7a6a58; --ink-p:#a8978a;
+  --red:#8b2e2e;
+  --bdr:rgba(184,149,90,.2); --bdr-s:rgba(184,149,90,.48);
+  --pad:clamp(1.2rem,6vw,3.2rem);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'EB Garamond',Georgia,serif;background:var(--sand);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* Subtle desert atmosphere */
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(184,149,90,.09) 0%,transparent 50%),
+    radial-gradient(ellipse at 90% 100%,rgba(184,149,90,.06) 0%,transparent 50%);
+  pointer-events:none;z-index:0}
+
+/* ── HEADER ── */
+.ph{position:relative;z-index:1;background:var(--ink);
+  padding:clamp(1.2rem,4vw,2.8rem) clamp(1rem,5vw,3.5rem);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.8rem;flex-wrap:wrap}
+.hb{display:flex;flex-direction:column;gap:.15rem}
+.hb-ey{font-family:'Cinzel',serif;font-size:clamp(.46rem,1.4vw,.6rem);letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
+.hb-n{font-family:'Cinzel',serif;font-size:clamp(1.1rem,4vw,1.65rem);font-weight:500;color:var(--white);letter-spacing:.04em;line-height:1.15}
+.hb-s{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(.8rem,2.5vw,1rem);color:var(--gold-p);letter-spacing:.07em}
+.ho{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem;text-align:right}
+.ho-l{font-family:'Cinzel',serif;font-size:clamp(.42rem,1.2vw,.58rem);letter-spacing:.26em;color:var(--gold);text-transform:uppercase}
+.ho-t{font-family:'Cormorant Garamond',serif;font-size:clamp(.8rem,2.5vw,1.05rem);font-weight:300;color:var(--sand);letter-spacing:.08em}
+.ho-r{font-family:'EB Garamond',serif;font-size:clamp(.68rem,1.8vw,.8rem);color:var(--ink-p)}
+
+/* Gold line */
+.hl{height:2px;position:relative;z-index:1;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-l),var(--gold),transparent)}
+
+/* ── PROGRESS ── */
+.pw{position:relative;z-index:1;background:var(--ink)}
+.pm{display:none;padding:.7rem clamp(1rem,5vw,3.5rem);align-items:center;gap:.9rem}
+.pm-lbl{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+.pm-bar{flex:1;height:2px;background:rgba(184,149,90,.15);border-radius:1px;overflow:hidden}
+.pm-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));transition:width .4s ease;border-radius:1px}
+.pm-cnt{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.88rem;color:var(--gold-p);white-space:nowrap}
+
+.pbar{padding:0 clamp(1rem,5vw,3.5rem) 1.4rem;display:flex;align-items:flex-start;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.pbar::-webkit-scrollbar{display:none}
+.ps{display:flex;flex-direction:column;align-items:center;flex:1;min-width:80px;position:relative;cursor:default;padding-top:.8rem}
+.ps:not(:last-child)::after{content:'';position:absolute;top:calc(.8rem + 11px);left:calc(50% + 11px);right:calc(-50% + 11px);height:1px;background:rgba(184,149,90,.18);z-index:0}
+.ps.done:not(:last-child)::after{background:rgba(184,149,90,.5)}
+.ps-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(184,149,90,.28);background:var(--ink);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:all .3s;flex-shrink:0}
+.ps.now .ps-dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 10px rgba(184,149,90,.35)}
+.ps.done .ps-dot{border-color:var(--gold)}
+.ps-dot svg{width:9px;height:9px;fill:none;stroke:var(--gold);stroke-width:2;opacity:0;transition:opacity .3s}
+.ps.done .ps-dot svg{opacity:1}
+.ps-n{font-family:'Cinzel',serif;font-size:clamp(.44rem,1.1vw,.54rem);color:rgba(184,149,90,.38);margin-top:.3rem;transition:color .3s}
+.ps.now .ps-n,.ps.done .ps-n{color:var(--gold)}
+.ps-l{font-family:'Cormorant Garamond',serif;font-size:clamp(.54rem,1.1vw,.64rem);color:rgba(237,228,211,.28);text-align:center;margin-top:.2rem;letter-spacing:.03em;line-height:1.2;transition:color .3s}
+.ps.now .ps-l{color:var(--gold-p)}
+.ps.done .ps-l{color:rgba(237,228,211,.55)}
+
+/* ── MAIN ── */
+.mw{position:relative;z-index:1;max-width:820px;margin:clamp(1.4rem,4vw,3rem) auto clamp(3rem,8vw,5rem);padding:0 clamp(.8rem,4vw,2rem)}
+
+/* ── SECTION CARD ── */
+.fs{display:none;animation:fd .42s ease forwards}
+.fs.active{display:block}
+@keyframes fd{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.sc{background:var(--white);border:1px solid var(--bdr);border-top:3px solid var(--gold);padding:var(--pad);position:relative;box-shadow:0 4px 28px rgba(28,22,16,.07)}
+
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:clamp(.4rem,2vw,.9rem);margin-bottom:clamp(.9rem,3vw,2rem);padding-bottom:clamp(.7rem,2vw,1.2rem);border-bottom:1px solid var(--bdr)}
+.sh-n{font-family:'Cinzel',serif;font-size:clamp(.48rem,1.4vw,.63rem);color:var(--gold);letter-spacing:.18em;white-space:nowrap}
+.sh-t{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,4vw,1.5rem);font-weight:500;color:var(--ink)}
+
+/* ── SEVERITY ── */
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.5rem,2vw,.85rem);margin-bottom:clamp(.7rem,2vw,1rem)}
+.so{border:1.5px solid var(--bdr);padding:clamp(.7rem,3vw,1.1rem);cursor:pointer;text-align:center;transition:all .22s;position:relative;background:var(--white)}
+.so input{position:absolute;opacity:0;pointer-events:none}
+.so:hover{border-color:var(--gold-l)}
+.so.sf{border-color:#7a9e6a;background:rgba(122,158,106,.06)}
+.so.sm{border-color:#c4903a;background:rgba(196,144,58,.06)}
+.so.sc2{border-color:var(--red);background:rgba(139,46,46,.06)}
+.si{font-size:clamp(1rem,4vw,1.4rem);margin-bottom:.25rem}
+.sl{font-family:'Cinzel',serif;font-size:clamp(.52rem,1.7vw,.68rem);letter-spacing:.1em;text-transform:uppercase}
+.sl-f{color:#7a9e6a}.sl-m{color:#c4903a}.sl-c{color:var(--red)}
+.sd{font-family:'EB Garamond',serif;font-size:clamp(.65rem,1.8vw,.76rem);color:var(--ink-p);margin-top:.12rem;font-style:italic}
+
+/* ── FIELDS ── */
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.6rem,2.5vw,1.2rem);margin-bottom:clamp(.7rem,2.5vw,1.2rem)}
+.fr.s{grid-template-columns:1fr}
+.fr.t{grid-template-columns:1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:.32rem}
+.fl{font-family:'Cinzel',serif;font-size:clamp(.5rem,1.4vw,.6rem);letter-spacing:.16em;color:var(--ink-l);text-transform:uppercase}
+.fl .r{color:var(--gold);margin-left:.12em}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{
+  font-family:'EB Garamond',serif;color:var(--ink);background:var(--white);
+  border:1px solid var(--bdr-s);
+  padding:clamp(.5rem,2vw,.68rem) clamp(.68rem,2.5vw,.92rem);
+  outline:none;transition:border-color .2s,box-shadow .2s;
+  width:100%;appearance:none;-webkit-appearance:none;border-radius:0;
+  font-size:max(16px,1rem)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(184,149,90,.12)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23b8955a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .85rem center;padding-right:2rem;cursor:pointer}
+textarea{resize:vertical;min-height:82px;line-height:1.55}
+.fh{font-family:'EB Garamond',serif;font-size:clamp(.7rem,2vw,.78rem);color:var(--ink-p);font-style:italic}
+
+/* ── DIVIDER ── */
+.dv{height:1px;background:var(--bdr);margin:clamp(1rem,4vw,1.8rem) 0;position:relative}
+.dv span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--white);padding:0 clamp(.5rem,2vw,1rem);font-family:'Cinzel',serif;font-size:clamp(.46rem,1.4vw,.54rem);letter-spacing:.18em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+
+/* ── CHECKBOX ── */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.38rem,2vw,.6rem)}
+.ci{display:flex;align-items:center;gap:clamp(.45rem,2vw,.7rem);padding:clamp(.5rem,2vw,.65rem) clamp(.55rem,2.5vw,.8rem);border:1px solid var(--bdr);cursor:pointer;transition:all .2s;user-select:none;background:var(--white)}
+.ci:hover{border-color:var(--gold-l);background:rgba(184,149,90,.03)}
+.ci input{position:absolute;opacity:0;width:0;height:0}
+.cb{width:15px;height:15px;border:1.5px solid var(--bdr-s);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ci.ck .cb{background:var(--gold);border-color:var(--gold)}
+.ci.ck .cb::after{content:'';width:7px;height:4.5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.ct{font-family:'EB Garamond',serif;font-size:clamp(.88rem,2.8vw,.97rem);color:var(--ink-m)}
+.ci.ck .ct{color:var(--ink)}
+
+/* ── RADIO TOGGLE ── */
+.rt{display:flex;width:fit-content;border:1px solid var(--bdr-s);flex-wrap:wrap}
+.ro{padding:clamp(.38rem,1.5vw,.5rem) clamp(.85rem,3vw,1.4rem);font-family:'Cinzel',serif;font-size:clamp(.52rem,1.5vw,.63rem);letter-spacing:.1em;cursor:pointer;transition:all .2s;border-right:1px solid var(--bdr-s);color:var(--ink-p)}
+.ro:last-child{border-right:none}
+.ro.sel{background:var(--gold);color:var(--white)}
+.ro input{position:absolute;opacity:0}
+
+/* ── LIEU GRID ── */
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.4rem,2vw,.7rem);margin-bottom:.5rem}
+.lo{border:1px solid var(--bdr);padding:clamp(.6rem,2vw,.88rem) .4rem;cursor:pointer;text-align:center;transition:all .22s;background:var(--white)}
+.lo:hover{border-color:var(--gold-l)}
+.lo.sel{border-color:var(--gold);background:rgba(184,149,90,.07)}
+.lo input{position:absolute;opacity:0}
+.li{font-size:clamp(.95rem,4vw,1.2rem);margin-bottom:.22rem}
+.ln{font-family:'Cinzel',serif;font-size:clamp(.45rem,1.3vw,.57rem);letter-spacing:.08em;color:var(--ink-l);text-transform:uppercase;line-height:1.3}
+.lo.sel .ln{color:var(--gold)}
+
+/* ── FILE ── */
+.fz{border:1.5px dashed var(--bdr-s);padding:clamp(1.2rem,4vw,2rem);text-align:center;cursor:pointer;transition:all .22s;position:relative;background:var(--sand)}
+.fz:hover{border-color:var(--gold);background:rgba(184,149,90,.04)}
+.fz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fz-i{font-size:clamp(1.3rem,5vw,1.8rem);color:var(--gold);margin-bottom:.35rem}
+.fz-t{font-family:'Cormorant Garamond',serif;font-size:clamp(.88rem,3vw,1rem);color:var(--ink-l);font-style:italic}
+.fz-h{font-family:'EB Garamond',serif;font-size:clamp(.7rem,2vw,.78rem);color:var(--ink-p);margin-top:.25rem}
+.fprev{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.fthumb{width:56px;height:56px;object-fit:cover;border:1px solid var(--bdr)}
+
+/* ── ALERT ── */
+.alert{background:rgba(139,46,46,.06);border-left:3px solid var(--red);padding:.7rem 1rem;margin-bottom:.9rem;display:none}
+.alert.vis{display:block}
+.alert-t{font-family:'EB Garamond',serif;font-size:clamp(.8rem,2.5vw,.88rem);color:var(--red);font-style:italic}
+
+/* ── NAV ── */
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-top:clamp(1.4rem,4vw,2.5rem);padding-top:clamp(.9rem,3vw,1.5rem);border-top:1px solid var(--bdr)}
+.nav-ind{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(.8rem,2.5vw,.88rem);color:var(--ink-p);order:2}
+.btn{font-family:'Cinzel',serif;font-size:clamp(.52rem,1.7vw,.63rem);letter-spacing:.2em;text-transform:uppercase;padding:clamp(.68rem,2.5vw,.85rem) clamp(1.4rem,5vw,2.2rem);cursor:pointer;border:none;transition:all .22s;white-space:nowrap;min-width:100px;touch-action:manipulation}
+.btn-bk{background:transparent;color:var(--ink-l);border:1px solid var(--bdr-s);order:1}
+.btn-bk:hover{border-color:var(--gold);color:var(--gold)}
+.btn-nx{background:var(--ink);color:var(--gold-p);order:3}
+.btn-nx:hover{background:var(--ink-m)}
+.btn-nx::after{content:' →';font-family:serif;font-size:1em}
+.btn-sb{background:var(--gold);color:var(--ink);font-weight:600;order:3}
+.btn-sb:hover{background:var(--gold-l)}
+.btn-sb:disabled{opacity:.6;cursor:not-allowed}
+.spin{display:inline-block;width:11px;height:11px;border:1.5px solid rgba(28,22,16,.28);border-top-color:var(--ink);border-radius:50%;animation:sp .7s linear infinite;margin-right:.35rem;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── ERROR ── */
+.errbanner{background:rgba(139,46,46,.08);border:1px solid rgba(139,46,46,.28);color:var(--red);font-family:'EB Garamond',serif;font-style:italic;font-size:.88rem;padding:.75rem 1rem;margin-top:.9rem;display:none;text-align:center}
+.errbanner.vis{display:block}
+
+/* ── SUCCESS ── */
+#suc{display:none;animation:fd .55s ease forwards}
+.succ{background:var(--white);border:1px solid var(--bdr);border-top:3px solid var(--gold);padding:clamp(2.5rem,8vw,4.5rem) clamp(1.2rem,6vw,3rem);text-align:center;box-shadow:0 4px 28px rgba(28,22,16,.07)}
+.succ-o{font-size:2.2rem;color:var(--gold);margin-bottom:1rem}
+.succ-t{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:300;color:var(--ink);letter-spacing:.04em;margin-bottom:.4rem}
+.succ-r{font-family:'Cinzel',serif;font-size:clamp(.58rem,1.8vw,.68rem);letter-spacing:.28em;color:var(--gold);margin-bottom:1.4rem}
+.succ-p{font-family:'EB Garamond',serif;font-size:clamp(.93rem,3vw,1.05rem);color:var(--ink-l);max-width:420px;margin:0 auto 2rem;line-height:1.75}
+.btn-new{background:var(--ink);color:var(--gold-p);font-family:'Cinzel',serif;font-size:clamp(.52rem,1.7vw,.63rem);letter-spacing:.2em;padding:clamp(.68rem,2.5vw,.85rem) clamp(1.4rem,5vw,2.2rem);border:none;cursor:pointer;transition:background .22s}
+.btn-new:hover{background:var(--ink-m)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){.pbar{display:none}.pm{display:flex}}
+@media(max-width:540px){
+  .fr{grid-template-columns:1fr}
+  .fr.t{grid-template-columns:1fr 1fr}
+  .srow{grid-template-columns:1fr}
+  .lg{grid-template-columns:repeat(2,1fr)}
+  .cg{grid-template-columns:1fr}
+  .ho{display:none}
+  .nav{flex-direction:column;align-items:stretch}
+  .btn{width:100%;text-align:center;order:unset!important}
+  .nav-ind{text-align:center;order:0!important}
+  .rt{width:100%}.ro{flex:1;text-align:center}
+}
+@media(max-width:360px){.fr.t{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--sand)}::-webkit-scrollbar-thumb{background:var(--gold-p);border-radius:3px}
+</style>
+</head>
+<body>
+
+<header class="ph">
+  <div class="hb">
+    <span class="hb-ey">Cenizaro Hotels &amp; Resorts</span>
+    <div class="hb-n">The Residence</div>
+    <div class="hb-s">Douz · Tunisie</div>
+  </div>
+  <div class="ho">
+    <span class="ho-l">Formulaire Client</span>
+    <div class="ho-t">Réclamation — Intoxication Alimentaire</div>
+    <div class="ho-r">Réf. <span id="refCode">—</span></div>
+  </div>
+</header>
+<div class="hl"></div>
+
+<nav class="pw">
+  <div class="pm" id="pmob">
+    <span class="pm-lbl" id="pmLbl">Vos informations</span>
+    <div class="pm-bar"><div class="pm-fill" id="pmFill" style="width:33.3%"></div></div>
+    <span class="pm-cnt" id="pmCnt">1 / 3</span>
+  </div>
+  <div class="pbar">
+    <div class="ps now"><div class="ps-dot"><svg viewBox="0 0 12 9"><polyline points="1,4.5 4.5,8 11,1"/></svg></div><span class="ps-n">01</span><span class="ps-l">Vos informations</span></div>
+    <div class="ps"><div class="ps-dot"><svg viewBox="0 0 12 9"><polyline points="1,4.5 4.5,8 11,1"/></svg></div><span class="ps-n">02</span><span class="ps-l">Détail de l'incident</span></div>
+    <div class="ps"><div class="ps-dot"><svg viewBox="0 0 12 9"><polyline points="1,4.5 4.5,8 11,1"/></svg></div><span class="ps-n">03</span><span class="ps-l">Aliments &amp; photo</span></div>
+  </div>
+</nav>
+
+<main class="mw">
+
+<!-- ① VOS INFORMATIONS -->
+<div class="fs active" id="s0"><div class="sc">
+  <div class="sh"><span class="sh-n">Étape 1</span><h2 class="sh-t">Vos informations</h2></div>
+
+  <!-- Gravité -->
+  <div class="fg" style="margin-bottom:.75rem"><label class="fl">Gravité ressentie <span class="r">*</span></label></div>
+  <div class="srow" id="sevSel">
+    <div class="so" data-v="Faible" onclick="selSev(this)">
+      <input type="radio" name="grav" value="Faible">
+      <div class="si">🟢</div><div class="sl sl-f">Légère</div>
+      <div class="sd">Gêne passagère</div>
+    </div>
+    <div class="so" data-v="Moyen" onclick="selSev(this)">
+      <input type="radio" name="grav" value="Moyen">
+      <div class="si">🟡</div><div class="sl sl-m">Modérée</div>
+      <div class="sd">Symptômes persistants</div>
+    </div>
+    <div class="so" data-v="Critique" onclick="selSev(this)">
+      <input type="radio" name="grav" value="Critique">
+      <div class="si">🔴</div><div class="sl sl-c">Sévère</div>
+      <div class="sd">Hospitalisation</div>
+    </div>
+  </div>
+  <div class="alert" id="alCrit">
+    <div class="alert-t">⚠ Notre équipe médicale sera immédiatement informée. En cas d'urgence, appelez la réception : <strong>Ext. 0</strong>.</div>
+  </div>
+
+  <!-- Cas isolé / collectif -->
+  <div class="fr" style="margin-top:1.2rem">
+    <div class="fg">
+      <label class="fl">Vous êtes <span class="r">*</span></label>
+      <div class="rt" id="typeCas">
+        <label class="ro sel" onclick="selRad('typeCas',this)"><input type="radio" name="typeCas" value="Seul(e) touché(e)" checked>Seul(e) touché(e)</label>
+        <label class="ro" onclick="selRad('typeCas',this)"><input type="radio" name="typeCas" value="Plusieurs personnes touchées">Plusieurs personnes</label>
+      </div>
+    </div>
+    <div class="fg" id="nbWrap">
+      <label class="fl">Nombre de personnes</label>
+      <input type="number" id="nb" min="1" value="1">
+    </div>
+  </div>
+
+  <div class="dv"><span>Identité</span></div>
+
+  <div class="fr">
+    <div class="fg"><label class="fl">Nom <span class="r">*</span></label><input type="text" id="nom" placeholder="Votre nom"></div>
+    <div class="fg"><label class="fl">Prénom <span class="r">*</span></label><input type="text" id="prenom" placeholder="Votre prénom"></div>
+  </div>
+  <div class="fr t">
+    <div class="fg"><label class="fl">N° de chambre <span class="r">*</span></label><input type="text" id="chb" placeholder="Ex. 204"></div>
+    <div class="fg"><label class="fl">Nationalité</label><input type="text" id="nat" placeholder="Ex. Française"></div>
+    <div class="fg"><label class="fl">Téléphone</label><input type="tel" id="tel" placeholder="+216 …"></div>
+  </div>
+  <div class="fr s">
+    <div class="fg"><label class="fl">E-mail</label><input type="email" id="eml" placeholder="votre@email.com"></div>
+  </div>
+
+  <div class="dv"><span>Dates de séjour</span></div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Date d'arrivée</label><input type="date" id="cin"></div>
+    <div class="fg"><label class="fl">Date de départ</label><input type="date" id="cout"></div>
+  </div>
+
+  <div class="nav">
+    <span class="nav-ind">Étape 1 sur 3</span>
+    <button class="btn btn-nx" onclick="go(1)">Suivant</button>
+  </div>
+</div></div>
+
+<!-- ② DÉTAIL DE L'INCIDENT -->
+<div class="fs" id="s1"><div class="sc">
+  <div class="sh"><span class="sh-n">Étape 2</span><h2 class="sh-t">Détail de l'incident</h2></div>
+
+  <div class="fr">
+    <div class="fg"><label class="fl">Date de l'incident <span class="r">*</span></label><input type="date" id="drecl"></div>
+    <div class="fg"><label class="fl">Heure approximative</label><input type="time" id="hrecl"></div>
+  </div>
+
+  <div class="dv"><span>Où avez-vous consommé ?</span></div>
+  <div class="lg" id="lieuSel">
+    <div class="lo" data-v="Restaurant Beachfed" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">🌊</div><div class="ln">Beachfed</div></div>
+    <div class="lo" data-v="Restaurant El Dor" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">🏛</div><div class="ln">El Dor</div></div>
+    <div class="lo" data-v="Restaurant Zambra" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">🌴</div><div class="ln">Zambra</div></div>
+    <div class="lo" data-v="Restaurant Zembretta" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">🏝</div><div class="ln">Zembretta</div></div>
+    <div class="lo" data-v="Room Service" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">🛎</div><div class="ln">Room Service</div></div>
+    <div class="lo" data-v="Bar" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">🍸</div><div class="ln">Bar</div></div>
+    <div class="lo" data-v="Café / Buffet" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">☕</div><div class="ln">Café / Buffet</div></div>
+    <div class="lo" data-v="Autre" onclick="selLieu(this)"><input type="radio" name="lieu"><div class="li">📍</div><div class="ln">Autre</div></div>
+  </div>
+  <input type="text" id="lieuA" style="display:none;margin-top:.5rem" placeholder="Précisez le lieu…">
+
+  <div class="dv"><span>Type de repas</span></div>
+  <div class="cg" id="repas">
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Petit-déjeuner"><div class="cb"></div><span class="ct">Petit-déjeuner</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Déjeuner"><div class="cb"></div><span class="ct">Déjeuner</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Dîner"><div class="cb"></div><span class="ct">Dîner</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Buffet / Snack"><div class="cb"></div><span class="ct">Buffet / Snack</span></label>
+  </div>
+
+  <div class="dv"><span>Symptômes ressentis</span></div>
+  <div class="cg" id="sympt">
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Nausées"><div class="cb"></div><span class="ct">Nausées</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Vomissements"><div class="cb"></div><span class="ct">Vomissements</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Diarrhée"><div class="cb"></div><span class="ct">Diarrhée</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Fièvre"><div class="cb"></div><span class="ct">Fièvre</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Douleurs abdominales"><div class="cb"></div><span class="ct">Douleurs abdominales</span></label>
+    <label class="ci" onclick="togCk(this)"><input type="checkbox" value="Autre"><div class="cb"></div><span class="ct">Autre</span></label>
+  </div>
+  <div class="fr" style="margin-top:1rem">
+    <div class="fg"><label class="fl">Heure d'apparition des symptômes</label><input type="time" id="hsympt"></div>
+    <div class="fg"><label class="fl">Autres précisions</label><input type="text" id="symptA" placeholder="Décrivez…"></div>
+  </div>
+
+  <div class="nav">
+    <button class="btn btn-bk" onclick="go(0)">← Retour</button>
+    <span class="nav-ind">Étape 2 sur 3</span>
+    <button class="btn btn-nx" onclick="go(2)">Suivant</button>
+  </div>
+</div></div>
+
+<!-- ③ ALIMENTS & PHOTO -->
+<div class="fs" id="s2"><div class="sc">
+  <div class="sh"><span class="sh-n">Étape 3</span><h2 class="sh-t">Aliments &amp; photo</h2></div>
+
+  <div class="fg" style="margin-bottom:1rem">
+    <label class="fl">Service</label>
+    <div class="rt" id="modeSvc">
+      <label class="ro sel" onclick="selRad('modeSvc',this)"><input type="radio" name="modeSvc" value="Buffet" checked>Buffet</label>
+      <label class="ro" onclick="selRad('modeSvc',this)"><input type="radio" name="modeSvc" value="À la carte">À la carte</label>
+      <label class="ro" onclick="selRad('modeSvc',this)"><input type="radio" name="modeSvc" value="Menu">Menu</label>
+    </div>
+  </div>
+
+  <div class="fr s">
+    <div class="fg">
+      <label class="fl">Plats consommés <span class="r">*</span></label>
+      <textarea id="plats" placeholder="Listez chaque plat consommé lors du repas concerné…" rows="4"></textarea>
+      <div class="fh">Plus vous êtes précis(e), plus notre enquête sera efficace.</div>
+    </div>
+  </div>
+  <div class="fr s">
+    <div class="fg">
+      <label class="fl">Boissons consommées</label>
+      <textarea id="bois" placeholder="Eau, jus, alcool, café…" rows="2"></textarea>
+    </div>
+  </div>
+
+  <div class="dv"><span>Photo du plat ou de l'emballage</span></div>
+  <div class="fg">
+    <label class="fl">Joindre une photo <span style="color:var(--ink-p);font-style:italic;letter-spacing:0">(facultatif mais très utile)</span></label>
+    <div class="fz">
+      <input type="file" id="photo" accept="image/*" multiple onchange="prevFiles(this)">
+      <div class="fz-i">📸</div>
+      <div class="fz-t">Glisser une photo ou appuyer ici</div>
+      <div class="fz-h">JPEG · PNG · HEIC — max 5 Mo par fichier</div>
+    </div>
+    <div class="fprev" id="fprev"></div>
+  </div>
+
+  <div class="fr s" style="margin-top:1.2rem">
+    <div class="fg">
+      <label class="fl">Message libre</label>
+      <textarea id="msg" placeholder="Tout autre information que vous souhaitez nous transmettre…" rows="3"></textarea>
+    </div>
+  </div>
+
+  <div class="errbanner" id="errBan">Une erreur est survenue lors de l'envoi. Vérifiez votre connexion et réessayez.</div>
+
+  <div class="nav">
+    <button class="btn btn-bk" onclick="go(1)">← Retour</button>
+    <span class="nav-ind">Étape 3 sur 3</span>
+    <button class="btn btn-sb" id="sbBtn" onclick="submitForm()">Envoyer ma réclamation</button>
+  </div>
+</div></div>
+
+<!-- SUCCESS -->
+<div id="suc">
+  <div class="succ">
+    <div class="succ-o">✦</div>
+    <div class="succ-t">Réclamation bien reçue</div>
+    <div class="succ-r" id="sucRef">—</div>
+    <div class="succ-p">
+      Merci de nous avoir informés. Notre équipe qualité a été notifiée et vous contactera dans les meilleurs délais.<br><br>
+      En cas d'urgence médicale, n'hésitez pas à appeler la réception : <strong>Ext. 0</strong>.
+    </div>
+    <button class="btn-new" onclick="resetForm()">Nouvelle réclamation</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+const LABELS = ['Vos informations','Détail de l\'incident','Aliments & photo'];
+let cur = 0;
+
+const ref = 'RI-CLI-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+document.getElementById('refCode').textContent = ref;
+document.getElementById('sucRef').textContent  = ref;
+document.getElementById('drecl').value = new Date().toISOString().split('T')[0];
+
+function go(n) {
+  document.getElementById('s'+cur).classList.remove('active');
+  const ps = document.querySelectorAll('.ps');
+  ps[cur].classList.remove('now');
+  if (n > cur) ps[cur].classList.add('done');
+  cur = n;
+  document.getElementById('s'+cur).classList.add('active');
+  ps[cur].classList.add('now');
+  ps[cur].classList.remove('done');
+  document.getElementById('pmLbl').textContent  = LABELS[cur];
+  document.getElementById('pmCnt').textContent  = (cur+1)+' / 3';
+  document.getElementById('pmFill').style.width = ((cur+1)/3*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selSev(el) {
+  document.querySelectorAll('.so').forEach(o=>o.className='so');
+  const map={Faible:'sf',Moyen:'sm',Critique:'sc2'};
+  el.classList.add(map[el.dataset.v]);
+  el.querySelector('input').checked=true;
+  document.getElementById('alCrit').classList.toggle('vis', el.dataset.v==='Critique');
+}
+function selRad(id,el) {
+  document.querySelectorAll('#'+id+' .ro').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function selLieu(el) {
+  document.querySelectorAll('.lo').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('lieuA').style.display = el.dataset.v==='Autre'?'block':'none';
+}
+function togCk(el) {
+  event.preventDefault();
+  el.classList.toggle('ck');
+  el.querySelector('input').checked = el.classList.contains('ck');
+}
+function prevFiles(inp) {
+  const p=document.getElementById('fprev'); p.innerHTML='';
+  Array.from(inp.files).forEach(f=>{const r=new FileReader();r.onload=e=>{const img=document.createElement('img');img.src=e.target.result;img.className='fthumb';p.appendChild(img)};r.readAsDataURL(f)});
+}
+
+function collect() {
+  const gR=id=>{const s=document.querySelector('#'+id+' .ro.sel');return s?s.textContent.trim():'—'};
+  const gCk=id=>[...document.querySelectorAll('#'+id+' .ci.ck')].map(e=>e.querySelector('.ct').textContent).join(', ')||'—';
+  const lieuEl=document.querySelector('.lo.sel');
+  const sevEl=document.querySelector('.so[class*="sf"],.so[class*="sm"],.so[class*="sc2"]');
+  return {
+    '--- FORMULAIRE CLIENT ---':'',
+    'Référence':ref,
+    'Date soumission':new Date().toLocaleDateString('fr-FR'),
+    'Gravité':sevEl?sevEl.dataset.v:'—',
+    'Situation':gR('typeCas'),
+    'Nb personnes':document.getElementById('nb').value,
+    'Nom':document.getElementById('nom').value,
+    'Prénom':document.getElementById('prenom').value,
+    'Chambre':document.getElementById('chb').value,
+    'Nationalité':document.getElementById('nat').value||'—',
+    'Téléphone':document.getElementById('tel').value||'—',
+    'Email':document.getElementById('eml').value||'—',
+    'Arrivée':document.getElementById('cin').value||'—',
+    'Départ':document.getElementById('cout').value||'—',
+    'Date incident':document.getElementById('drecl').value,
+    'Heure incident':document.getElementById('hrecl').value||'—',
+    'Lieu':lieuEl?lieuEl.dataset.v+(lieuEl.dataset.v==='Autre'?' — '+document.getElementById('lieuA').value:''):'—',
+    'Type repas':gCk('repas'),
+    'Symptômes':gCk('sympt'),
+    'Heure apparition':document.getElementById('hsympt').value||'—',
+    'Précisions symptômes':document.getElementById('symptA').value||'—',
+    'Mode service':gR('modeSvc'),
+    'Plats consommés':document.getElementById('plats').value,
+    'Boissons':document.getElementById('bois').value||'—',
+    'Message libre':document.getElementById('msg').value||'—',
+  };
+}
+
+async function submitForm() {
+  const btn=document.getElementById('sbBtn');
+  const err=document.getElementById('errBan');
+  err.classList.remove('vis');
+  const d=collect();
+  const sevEl=document.querySelector('.so[class*="sf"],.so[class*="sm"],.so[class*="sc2"]');
+  const urg=sevEl&&sevEl.dataset.v==='Critique'?'CRITIQUE - ':sevEl&&sevEl.dataset.v==='Moyen'?'Modere - ':'';
+
+  const payload={
+    access_key:'8401021e-cbdc-4fca-9e55-9ea71bc95ef3',
+    subject:urg+'[CLIENT] Reclamation '+ref+' - Ch. '+(d['Chambre']||'?')+' - '+(d['Nom']||'')+' '+(d['Prénom']||''),
+    from_name:'The Residence Douz',
+    Reference:ref,
+    Gravite:d['Gravité']||'',
+    Situation:d['Situation']||'',
+    Nb_personnes:d['Nb personnes']||'',
+    Nom:d['Nom']||'',
+    Prenom:d['Prénom']||'',
+    Chambre:d['Chambre']||'',
+    Nationalite:d['Nationalité']||'',
+    Telephone:d['Téléphone']||'',
+    Email_client:d['Email']||'',
+    Arrivee:d['Arrivée']||'',
+    Depart:d['Départ']||'',
+    Date_incident:d['Date incident']||'',
+    Heure_incident:d['Heure incident']||'',
+    Lieu:d['Lieu']||'',
+    Type_repas:d['Type repas']||'',
+    Symptomes:d['Symptômes']||'',
+    Heure_apparition:d['Heure apparition']||'',
+    Precisions:d['Précisions symptômes']||'',
+    Mode_service:d['Mode service']||'',
+    Plats:d['Plats consommés']||'',
+    Boissons:d['Boissons']||'',
+    Message:d['Message libre']||'',
+  };
+
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span>Envoi…';
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if(json.success){
+      document.querySelectorAll('.fs').forEach(s=>s.classList.remove('active'));
+      document.querySelectorAll('.ps').forEach(s=>{s.classList.remove('now');s.classList.add('done')});
+      document.getElementById('suc').style.display='block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else {
+      err.textContent='Erreur : '+(json.message||'Veuillez réessayer.');
+      err.classList.add('vis');
+      btn.disabled=false;
+      btn.innerHTML='Envoyer ma réclamation';
+    }
+  } catch(e) {
+    err.textContent='Erreur réseau : '+e.message;
+    err.classList.add('vis');
+    btn.disabled=false;
+    btn.innerHTML='Envoyer ma réclamation';
+  }
+}
+
+function resetForm() {
+  document.getElementById('suc').style.display='none';
+  cur=0;
+  document.querySelectorAll('.ps').forEach((s,i)=>{s.classList.remove('now','done');if(i===0)s.classList.add('now')});
+  document.getElementById('s0').classList.add('active');
+  document.getElementById('pmLbl').textContent=LABELS[0];
+  document.getElementById('pmCnt').textContent='1 / 3';
+  document.getElementById('pmFill').style.width='33.3%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
